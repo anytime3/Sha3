@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "3E976AF2-9147-45AE-BA2F-E8E5FA6B42DB",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false,
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Sha.xcodeproj",
+      "identifier" : "000000000000000100000000",
+      "name" : "MyTool"
+    },
+    "testInteropMode" : "complete"
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Sha3.xcodeproj",
+        "identifier" : "8A0094D330D5E14300AEAF45",
+        "name" : "Sha3Tests"
+      }
+    }
+  ],
+  "version" : 1
+}

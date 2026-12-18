@@ -11,20 +11,37 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "MyTool", "target-membership": [ "MyTool" ] },
+    { "path": "Sha3.xctestplan" },
+    {
+      "kind": "folder",
+      "path": "Sha3",
+      "target-membership": [
+        "Sha3",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Sha3Tests",
+          "inclusions": [
+            "Sha3.swift",
+          ],
+        },
+      ],
+    },
+    { "kind": "folder", "path": "Sha3Tests", "target-membership": [ "Sha3Tests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/MyTool", "id": "000000000000000000000120", "type": "compiled.mach-o.executable", "index": false },
+        { "path": "<PRODUCTS>/Sha3", "id": "000000000000000000000120", "type": "compiled.mach-o.executable", "index": false },
+        { "path": "<PRODUCTS>/Sha3Tests.xctest", "id": "8A0094D430D5E14300AEAF45", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "MyTool",
+      "name": "Sha3",
       "id": "000000000000000100000000",
-      "product": "Products/MyTool",
+      "product": "Products/Sha3",
       "product-type": "tool",
       "build-phases": [
         "compile-sources",
@@ -38,6 +55,30 @@
         "SDKROOT": "auto",
         "SUPPORTED_PLATFORMS": "$(AVAILABLE_PLATFORMS)",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "5.0",
+      },
+    }, {
+      "name": "Sha3Tests",
+      "id": "8A0094D330D5E14300AEAF45",
+      "product": "Products/Sha3Tests.xctest",
+      "product-type": "bundle.unit-test",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "koval.Sha3Tests",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "macosx",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "NO",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "5.0",
       },
@@ -113,6 +154,6 @@
     "WATCHOS_DEPLOYMENT_TARGET": "27.3",
     "XROS_DEPLOYMENT_TARGET": "27.3",
   },
-  "last-upgrade": "27.0",
-  "last-swift-update": "27.0",
+  "last-upgrade": "27.3",
+  "last-swift-update": "27.3",
 }

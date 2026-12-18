@@ -204,17 +204,3 @@ struct Sha3 {
         return finalize()
     }
 }
-
-var sha3 = Sha3()
-
-print(sha3.calculate(""))
-print(sha3.calculate(String(repeating: "a", count: 135)))
-print(sha3.calculate(String(repeating: "a", count: 136)))
-print(sha3.calculate(String(repeating: "a", count: 137)))
-print(sha3.calculate("Привет, мир! 🌸"))
-let clock = ContinuousClock()
-
-let duration = try clock.measure {
-    print(try sha3.calculate(file: URL(fileURLWithPath: "/Users/illenuww/Documents/dev++/synchronized-data-storage/books/Shnayer_-_Prikladnaya_kriptografia_Protokoly_algoritmy_i_iskhodnye_texty_na_yazyke_S_2-e_izdanie_2003.pdf")))
-}
-print(duration)
