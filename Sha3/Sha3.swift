@@ -197,8 +197,19 @@ struct Sha3 {
         defer { try? file.close() }
         
         let chunkSize = 1024 * 1024
-        while let chunk = try file.read(upToCount: chunkSize) {
-            update(chunk)
+        while true {
+            let hasData = try autoreleasepool {
+                guard let chunk = try file.read(upToCount: chunkSize) else {
+                    return false
+                }
+
+                update(chunk)
+                return true
+            }
+
+            if !hasData {
+                break
+            }
         }
 
         return finalize()
