@@ -1,11 +1,31 @@
-# Xcode
+# macOS
+.DS_Store
+._*
+
+# Xcode and Swift
 xcuserdata/
 *.xcuserstate
 DerivedData/
-build/
-
-# Swift
+*.xcresult/
+*.dSYM/
 .build/
 
-# macOS
-.DS_Store
+# CMake
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CMakeUserPresets.json
+_deps/
+
+# Local binaries and benchmark data
+*.o
+sha3_cpp
+sha3_swift_bin
+test.bin
+
+# Local IDE settings
+.idea/
+.vscode/

@@ -1,5 +1,43 @@
 import Foundation
 
+private let stateSize = 200
+private let numberOfRounds = 24
+private let wordSize = 8
+
+private let rotationOffsets: [UInt64] = [
+    0, 1, 62, 28, 27,
+    36, 44, 6, 55, 20,
+    3, 10, 43, 25, 39,
+    41, 45, 15, 21, 8,
+    18, 2, 61, 56, 14
+]
+private let roundConstants: [UInt64] = [
+    0x0000000000000001,
+    0x0000000000008082,
+    0x800000000000808A,
+    0x8000000080008000,
+    0x000000000000808B,
+    0x0000000080000001,
+    0x8000000080008081,
+    0x8000000000008009,
+    0x000000000000008A,
+    0x0000000000000088,
+    0x0000000080008009,
+    0x000000008000000A,
+    0x000000008000808B,
+    0x800000000000008B,
+    0x8000000000008089,
+    0x8000000000008003,
+    0x8000000000008002,
+    0x8000000000000080,
+    0x000000000000800A,
+    0x800000008000000A,
+    0x8000000080008081,
+    0x8000000000008080,
+    0x0000000080000001,
+    0x8000000080008008
+]
+
 struct Sha3 {
     enum BitLength: Int {
         case sha224 = 224
@@ -8,63 +46,25 @@ struct Sha3 {
         case sha512 = 512
     }
     
-    private let stateSize = 200
-    private let numberOfRounds = 24
-    private let wordSize = 8
     private let blockSize: Int
     private let resultSize: Int
-    
-    private let rotationOffsets: [UInt64] = [
-        0, 1, 62, 28, 27,
-        36, 44, 6, 55, 20,
-        3, 10, 43, 25, 39,
-        41, 45, 15, 21, 8,
-        18, 2, 61, 56, 14
-    ]
-    
-    private let roundConstants: [UInt64] = [
-        0x0000000000000001,
-        0x0000000000008082,
-        0x800000000000808A,
-        0x8000000080008000,
-        0x000000000000808B,
-        0x0000000080000001,
-        0x8000000080008081,
-        0x8000000000008009,
-        0x000000000000008A,
-        0x0000000000000088,
-        0x0000000080008009,
-        0x000000008000000A,
-        0x000000008000808B,
-        0x800000000000008B,
-        0x8000000000008089,
-        0x8000000000008003,
-        0x8000000000008002,
-        0x8000000000000080,
-        0x000000000000800A,
-        0x800000008000000A,
-        0x8000000080008081,
-        0x8000000000008080,
-        0x0000000080000001,
-        0x8000000080008008
-    ]
     
     private var state = [UInt64](repeating: 0, count: 25)
     private var buffer = [UInt8]()
     
-    private func getFlatIndex(_ x: Int, _ y: Int) -> Int {
-            return x + 5 * y
+    private static func getFlatIndex(_ x: Int, _ y: Int) -> Int {
+        return x + 5 * y
     }
     
-    private func rotateLeft(_ num: UInt64, _ shift: UInt64) -> UInt64 {
+    private static func rotateLeft(_ num: UInt64, _ shift: UInt64) -> UInt64 {
         return (num << shift) | (num >> (64 - shift))
     }
     
-    private func keccakF1600(_ A: inout [UInt64]) -> Void {
+    private static func keccakF1600(_ A: inout [UInt64]) -> Void {
         var C = [UInt64](repeating: 0, count: 5)
         var D = [UInt64](repeating: 0, count: 5)
         var B = [UInt64](repeating: 0, count: 25)
-
+        
         for numOfRound in 0..<numberOfRounds {
             for i in C.indices {
                 C[i] = A[getFlatIndex(i, 0)] ^ A[getFlatIndex(i, 1)] ^ A[getFlatIndex(i, 2)] ^ A[getFlatIndex(i, 3)] ^ A[getFlatIndex(i, 4)]
@@ -114,7 +114,7 @@ struct Sha3 {
             }
             state[i] ^= word
         }
-        keccakF1600(&state)
+        Self.keccakF1600(&state)
     }
     
     init(_ bitLength: BitLength = .sha256) {
@@ -136,10 +136,10 @@ struct Sha3 {
         if !buffer.isEmpty {
             let needed = blockSize - buffer.count
             let part = bytes.prefix(needed)
-
+            
             buffer.append(contentsOf: part)
             index = part.endIndex
-
+            
             if buffer.count == blockSize {
                 absorb(buffer)
                 buffer.removeAll(keepingCapacity: true)
@@ -156,7 +156,7 @@ struct Sha3 {
             absorb(bytes[index..<end])
             index = end
         }
-
+        
         buffer.append(contentsOf: bytes[index...])
     }
     
@@ -171,21 +171,20 @@ struct Sha3 {
             }
             buffer.append(0x80)
         }
-
+        
         absorb(buffer)
-
+        
         // squeezing
         var hash = [UInt8]()
         for i in 0..<resultSize {
             let word = state[i / wordSize]
             let shift = (i % wordSize) * 8
-
+            
             hash.append(UInt8((word >> shift) & 0xFF))
         }
         reset()
         return hash.map { String(format: "%02x", $0) }.joined()
     }
-    
     
     mutating func calculate(_ string: String) -> String {
         update(string.utf8)
@@ -202,16 +201,14 @@ struct Sha3 {
                 guard let chunk = try file.read(upToCount: chunkSize) else {
                     return false
                 }
-
+                
                 update(chunk)
                 return true
             }
-
             if !hasData {
                 break
             }
         }
-
         return finalize()
     }
 }

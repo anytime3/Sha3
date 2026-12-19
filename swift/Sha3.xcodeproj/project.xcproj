@@ -50,6 +50,13 @@
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
         "DEVELOPMENT_TEAM": "3N32V5ZK2R",
+        "LIBRARY_SEARCH_PATHS": [
+          "$(inherited)",
+          "$(PROJECT_DIR)/Sha3",
+          "$(PROJECT_DIR)/Sha3/lib",
+          "$(PROJECT_DIR)/Sha3/build",
+          "$(PROJECT_DIR)/Sha3/build/lib",
+        ],
         "MACOSX_DEPLOYMENT_TARGET": "26.3",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "auto",
