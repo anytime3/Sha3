@@ -55,10 +55,7 @@ Sha3::Sha3(BitLength bitLength) :
 
 void Sha3::reset()
 {
-    for (std::size_t i = 0; i < state.size(); ++i)
-    {
-        state[i] = 0;
-    }
+    state.fill(0);
     buffer.clear();
 }
 
