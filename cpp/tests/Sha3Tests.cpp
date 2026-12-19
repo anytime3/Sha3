@@ -206,14 +206,14 @@ TEST(Sha3Test, FileLargerThanReadBuffer)
     out.close();
     ASSERT_TRUE(out.good());
 
-    EXPECT_EQ(Sha3(Bits::sha224).calculate(file),
+    EXPECT_EQ(Sha3(Bits::sha224).calculateFileHash(file),
               "89c2cb8633e1e0ca2822a09672d010ed97d4840b1ca98d037a33f8cc");
-    EXPECT_EQ(Sha3(Bits::sha256).calculate(file),
+    EXPECT_EQ(Sha3(Bits::sha256).calculateFileHash(file),
               "2fd6c08f39a414f36ae8782bbb56c61e5fae683ee33740e205620bcf949fdfe9");
-    EXPECT_EQ(Sha3(Bits::sha384).calculate(file),
+    EXPECT_EQ(Sha3(Bits::sha384).calculateFileHash(file),
               "5b7f0da3d2c71ad4c1126c89900a3cf830773bc18097aebfced2ed47cfbfab9d"
               "d5129e5e42469905a402873e3107d408");
-    EXPECT_EQ(Sha3(Bits::sha512).calculate(file),
+    EXPECT_EQ(Sha3(Bits::sha512).calculateFileHash(file),
               "7e3b8e2f5a2df8f2733f0f47ce44fbd0df5d7cda5a249a7a831a6c3fcadf5841"
               "2f2748d23ac0ee097a413bfd4d428b640bb149aa2d940f43c6fd007d1abfb28a");
 }

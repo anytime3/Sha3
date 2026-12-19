@@ -36,7 +36,7 @@ public:
 
     std::string finalize();
     std::string calculate(const std::string & string);
-    std::string calculate(const std::filesystem::path & path);
+    std::string calculateFileHash(const std::filesystem::path & path);
 
 private:
     const std::size_t resultSize;
@@ -51,3 +51,60 @@ private:
     template<sha3::detail::ByteRange T>
     void absorb(const T & block);
 };
+
+template<sha3::detail::ByteRange T>
+void Sha3::update(const T & bytes)
+{
+    auto index = std::ranges::begin(bytes);
+    const auto limit = std::ranges::end(bytes);
+    using Difference = std::iter_difference_t<decltype(index)>;
+
+    if (!buffer.empty())
+    {
+        const auto needed = static_cast<Difference>(blockSize - buffer.size());
+        const auto end = std::ranges::next(index, needed, limit);
+        buffer.insert(buffer.end(), index, end);
+        index = end;
+
+        if (buffer.size() == blockSize)
+        {
+            absorb(buffer);
+            buffer.clear();
+        } else
+        {
+            return;
+        }
+    }
+
+    while (true)
+    {
+        auto end = index;
+        if (std::ranges::advance(end, static_cast<Difference>(blockSize), limit) != 0)
+        {
+            break;
+        }
+        absorb(std::ranges::subrange(index, end));
+        index = end;
+    }
+
+    buffer.insert(buffer.end(), index, std::ranges::next(index, limit));
+}
+
+template<sha3::detail::ByteRange T>
+void Sha3::absorb(const T & block)
+{
+    auto index = std::ranges::begin(block);
+
+    for (std::size_t i = 0; i < blockSize / sizeof(std::uint64_t); ++i)
+    {
+        std::uint64_t word = 0;
+        for (std::size_t j = 0; j < 8; ++j)
+        {
+            const auto byte = *index;
+            word |= std::uint64_t(byte) << (8 * j);
+            ++index;
+        }
+        state[i] ^= word;
+    }
+    keccakF1600(state);
+}

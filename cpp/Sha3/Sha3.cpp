@@ -59,44 +59,6 @@ void Sha3::reset()
     buffer.clear();
 }
 
-template<sha3::detail::ByteRange T>
-void Sha3::update(const T & bytes)
-{
-    auto index = std::ranges::begin(bytes);
-    const auto limit = std::ranges::end(bytes);
-    using Difference = std::iter_difference_t<decltype(index)>;
-
-    if (!buffer.empty())
-    {
-        const auto needed = static_cast<Difference>(blockSize - buffer.size());
-        const auto end = std::ranges::next(index, needed, limit);
-        buffer.insert(buffer.end(), index, end);
-        index = end;
-
-        if (buffer.size() == blockSize)
-        {
-            absorb(buffer);
-            buffer.clear();
-        } else
-        {
-            return;
-        }
-    }
-
-    while (true)
-    {
-        auto end = index;
-        if (std::ranges::advance(end, static_cast<Difference>(blockSize), limit) != 0)
-        {
-            break;
-        }
-        absorb(std::ranges::subrange(index, end));
-        index = end;
-    }
-
-    buffer.insert(buffer.end(), index, std::ranges::next(index, limit));
-}
-
 std::size_t Sha3::getFlatIndex(std::size_t x, std::size_t y)
 {
     return x + 5 * y;
@@ -156,25 +118,6 @@ void Sha3::keccakF1600(std::array<std::uint64_t, 25> & A)
     }
 }
 
-template<sha3::detail::ByteRange T>
-void Sha3::absorb(const T & block)
-{
-    auto index = std::ranges::begin(block);
-
-    for (std::size_t i = 0; i < blockSize / sizeof(std::uint64_t); ++i)
-    {
-        std::uint64_t word = 0;
-        for (std::size_t j = 0; j < 8; ++j)
-        {
-            const auto byte = *index;
-            word |= std::uint64_t(byte) << (8 * j);
-            ++index;
-        }
-        state[i] ^= word;
-    }
-    keccakF1600(state);
-}
-
 std::string Sha3::finalize()
 {
     const auto paddingSize = blockSize - buffer.size();
@@ -224,7 +167,7 @@ std::string Sha3::calculate(const std::string & string)
    return finalize();
 }
 
-std::string Sha3::calculate(const std::filesystem::path & path)
+std::string Sha3::calculateFileHash(const std::filesystem::path & path)
 {
     std::ifstream file(path, std::ios::binary);
     if (!file) throw std::ios_base::failure("Cannot open file");
