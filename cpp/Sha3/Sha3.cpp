@@ -6,6 +6,7 @@
 #include <ranges>
 #include <sstream>
 #include <iomanip>
+#include <format>
 
 namespace {
 constexpr std::size_t stateSize = 200;
